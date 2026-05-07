@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>2D to 3D Converter</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; background: #f4f4f4; }
+        .container { background: white; padding: 30px; border-radius: 10px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        input { margin: 20px 0; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        #result { margin-top: 20px; }
+        img { max-width: 300px; margin: 10px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Upload 2D Image to Generate 3D</h2>
+        <input type="file" id="imageInput" accept="image/*">
+        <br>
+        <button onclick="uploadImage()">Convert to 3D</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function uploadImage() {
+            const fileInput = document.getElementById('imageInput');
+            const resultDiv = document.getElementById('result');
+            if (fileInput.files.length === 0) return alert("Please select a file!");
+
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+
+            resultDiv.innerHTML = "Processing... Please wait (AI is thinking)";
+
+            const response = await fetch("http://127.0.0.1:8000/convert", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+            if(data.status === "Success") {
+                resultDiv.innerHTML = `
+                    <h3>Conversion Complete!</h3>
+                    <p>Original vs 3D Depth Map:</p>
+                    <img src="${data.input_image}" alt="Input">
+                    <img src="${data.output_3d_image}" alt="3D Output">
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
